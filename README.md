@@ -20,6 +20,9 @@ One Salt job builds, on a workload domain whose Supervisor uses NSX VPC networki
 This is lab code, written for a nested VCF 9.1.2 lab. It is not a supported
 product and it is not hardened. Read every file before running it elsewhere.
 
+The folder [`jumphost/`](jumphost/) holds a second variant: the same platform with
+open-source Salt on a jumphost, `saltext-vcf` and custom Python states.
+
 ## Files
 
 | File | Purpose |

@@ -1,0 +1,24 @@
+# Connection settings for saltext-vcf. Holds passwords: mode 600, never in Git.
+saltext.vcf:
+  vcenter:
+    host: vc-mgmt-a.site-a.vcf.lab
+    username: administrator@vsphere.local
+    password: <password>
+    verify_ssl: true
+  nsx:
+    host: nsx-mgmt-a.site-a.vcf.lab
+    username: admin
+    password: <password>
+    verify_ssl: true
+  profiles:
+    wld01:
+      vcenter:
+        host: vc-wld01-a.site-a.vcf.lab
+        username: administrator@vsphere.local
+        password: <password>
+        verify_ssl: false
+      nsx:
+        host: nsx-wld01-a.site-a.vcf.lab
+        username: admin
+        password: <password>
+        verify_ssl: false

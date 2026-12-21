@@ -1,0 +1,4 @@
+# Default Kubernetes connection for saltext.kubernetes: the wld01 Supervisor,
+# kubeconfig written by vcf_supervisor.kubeconfig (demo/cluster.sls).
+kubernetes.kubeconfig: /path/to/kube/sup-salt-demo.config
+kubernetes.context: supervisor

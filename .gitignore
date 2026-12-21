@@ -1,3 +1,6 @@
 api-token.env
 pillar.json
 __pycache__/
+
+pillar/vcf.sls
+pillar/kube.sls

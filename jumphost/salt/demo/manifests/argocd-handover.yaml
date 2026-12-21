@@ -1,0 +1,52 @@
+# The handover. Salt registers the new VKS cluster with the Argo CD VCF Service
+# (ManagedEntity) and seeds one Application; from then on Argo CD owns what runs inside.
+# The instance's Supervisor service account must be able to edit the namespace that holds
+# the cluster, or the ManagedEntity stays at MissingRoleBinding.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: argocd-gitops-k8s-sa-edit
+  namespace: salt-demo
+  labels:
+    managed-by: salt
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: edit}
+subjects:
+- {kind: ServiceAccount, name: argocd-k8s-sa, namespace: argocd-gitops-9xsrd}
+---
+apiVersion: argocd-service.vsphere.vmware.com/v1alpha1
+kind: ManagedEntity
+metadata:
+  name: vks-salt-demo
+  namespace: argocd-gitops-9xsrd
+  labels:
+    managed-by: salt
+spec:
+  clusterName: vks-salt-demo
+  targetRef: {apiGroup: cluster.x-k8s.io, kind: Cluster, name: vks-salt-demo, namespace: salt-demo}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: podinfo-salt-demo
+  namespace: argocd-gitops-9xsrd
+  labels:
+    managed-by: salt
+  # Deleting the Application makes Argo CD delete what it deployed first (act 5).
+  # saltext.kubernetes ignores finalizers when it compares, so the annotation is what
+  # makes manifest_present apply this change.
+  annotations:
+    salt.demo/on-delete: prune-app-resources
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/sorinplaton/vcf-gitops.git
+    targetRevision: HEAD
+    path: apps/podinfo
+  destination:
+    name: vks-salt-demo
+    namespace: podinfo
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]
