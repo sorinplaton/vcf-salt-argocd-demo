@@ -1,0 +1,17 @@
+{
+  "vcflab": {
+    "vcenter": {
+      "host": "vc-wld01-a.site-a.vcf.lab",
+      "username": "administrator@vsphere.local",
+      "password": "<password>",
+      "verify_ssl": false
+    },
+    "nsx": {
+      "host": "nsx-wld01-a.site-a.vcf.lab",
+      "username": "admin",
+      "password": "<password>",
+      "verify_ssl": false
+    },
+    "supervisor": "10.1.1.165"
+  }
+}

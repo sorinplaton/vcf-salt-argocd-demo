@@ -1,0 +1,14 @@
+apiVersion: argocd-service.vsphere.vmware.com/v1alpha1
+kind: ManagedEntity
+metadata:
+  name: vks-salt-demo
+  namespace: argocd-gitops-9xsrd
+  labels:
+    managed-by: salt
+spec:
+  clusterName: vks-salt-demo
+  targetRef:
+    apiGroup: cluster.x-k8s.io
+    kind: Cluster
+    name: vks-salt-demo
+    namespace: salt-demo

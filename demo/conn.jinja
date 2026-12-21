@@ -1,0 +1,14 @@
+{#- Connection helpers shared by every state file. Passwords come from pillar (vcflab), sent with the job. -#}
+{%- set nsx = pillar['vcflab']['nsx'] -%}
+{%- set vc = pillar['vcflab']['vcenter'] -%}
+{%- set sup = pillar['vcflab']['supervisor'] -%}
+{%- set NSX = 'https://' ~ nsx.host -%}
+{%- set VC = 'https://' ~ vc.host -%}
+{%- set SUP = 'https://' ~ sup ~ ':6443' -%}
+{%- set JSON = {'Content-Type': 'application/json'} -%}
+{%- set q = salt['http.query'] -%}
+{#- vCenter API session and Supervisor token, both requested when the file is rendered -#}
+{%- set vc_sid = q(VC ~ '/api/session', method='POST', username=vc.username, password=vc.password, verify_ssl=False, decode=True, decode_type='json').get('dict', '') -%}
+{%- set VCH = {'vmware-api-session-id': vc_sid, 'Content-Type': 'application/json'} -%}
+{%- set sup_tok = q('https://' ~ sup ~ '/wcp/login', method='POST', data='{}', header_dict=JSON, username=vc.username, password=vc.password, verify_ssl=False, decode=True, decode_type='json').get('dict', {}).get('session_id', '') -%}
+{%- set K8S = {'Authorization': 'Bearer ' ~ sup_tok} -%}

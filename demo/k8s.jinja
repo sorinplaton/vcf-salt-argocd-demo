@@ -1,0 +1,70 @@
+{#- Apply one manifest file to the Supervisor with server-side apply, through the Kubernetes REST API. -#}
+{%- macro apply(id, file, plural, SUP, K8S, require=None, retry=False) %}
+{%- import_yaml file as obj %}
+{%- set gv = obj.apiVersion %}
+{{ id }}:
+  http.query:
+    - name: {{ SUP }}/{{ 'api' if '/' not in gv else 'apis' }}/{{ gv }}/namespaces/{{ obj.metadata.namespace }}/{{ plural }}/{{ obj.metadata.name }}?fieldManager=salt&force=true
+    - method: PATCH
+    - data: '{{ obj | json | replace("'", "''") }}'
+    - header_dict: {{ dict(K8S, **{'Content-Type': 'application/apply-patch+yaml'}) | json }}
+    - verify_ssl: False
+    - status: [200, 201]
+    - status_type: list
+{%- if retry %}
+    - retry: {attempts: 10, interval: 30}
+{%- endif %}
+{%- if require %}
+    - require:
+      - {{ require }}
+{%- endif %}
+{%- endmacro %}
+
+{#- Delete one object and wait until it is gone. An object that is already absent gives a no-change state. -#}
+{%- macro delete(id, url, headers, require=None, wait_for=600, auth=None) %}
+{%- set kw = {'header_dict': headers, 'verify_ssl': False, 'status': True} %}
+{%- if auth %}{% do kw.update({'username': auth.username, 'password': auth.password}) %}{% endif %}
+{%- set now = salt['http.query'](url, **kw).get('status') %}
+{%- if now in (403, 404) %}
+{{ id }}:
+  test.succeed_without_changes:
+    - name: {{ id }} (already absent)
+{{ id }}-gone:
+  test.succeed_without_changes:
+    - name: {{ id }}-gone (already absent)
+{%- else %}
+{{ id }}:
+  http.query:
+    - name: {{ url }}
+    - method: DELETE
+    - header_dict: {{ headers | json }}
+{%- if auth %}
+    - username: {{ auth.username }}
+    - password: {{ auth.password | json }}
+{%- endif %}
+    - verify_ssl: False
+    - status: [200, 202, 204, 404]
+    - status_type: list
+    # NSX removes child objects in the background: retry while it finishes.
+    - retry: {attempts: 12, interval: 15}
+{%- if require %}
+    - require:
+      - {{ require }}
+{%- endif %}
+{{ id }}-gone:
+  http.wait_for_successful_query:
+    - name: {{ url }}
+    - header_dict: {{ headers | json }}
+{%- if auth %}
+    - username: {{ auth.username }}
+    - password: {{ auth.password | json }}
+{%- endif %}
+    - verify_ssl: False
+    - status: [403, 404]
+    - status_type: list
+    - wait_for: {{ wait_for }}
+    - request_interval: 10
+    - require:
+      - {{ id }}
+{%- endif %}
+{%- endmacro %}

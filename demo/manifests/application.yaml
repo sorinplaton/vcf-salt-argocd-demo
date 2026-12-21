@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: podinfo-salt-demo
+  namespace: argocd-gitops-9xsrd
+  labels:
+    managed-by: salt
+  annotations:
+    salt.demo/on-delete: prune-app-resources
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/sorinplaton/vcf-gitops.git
+    targetRevision: HEAD
+    path: apps/podinfo
+  destination:
+    name: vks-salt-demo
+    namespace: podinfo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
